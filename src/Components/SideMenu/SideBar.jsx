@@ -1,59 +1,67 @@
-import { Fragment } from "react"
-import { useNavigate } from "react-router-dom"
+import { Fragment } from "react";
+import { useLocation, useNavigate } from "react-router";
+
+const NAV_ITEMS = [
+    { label: "Home", path: "/", icon: "fa fa-home" },
+    { label: "Search", path: "/search", icon: "fa fa-search" },
+    { label: "Create", path: "/new-post", icon: "far fa-square-plus" },
+    { label: "Messages", path: "/messenger", icon: "fab fa-facebook-messenger" },
+    { label: "Profile", path: "/my-profile", icon: "fa fa-user" },
+];
 
 const SideBar = () => {
+    const { pathname } = useLocation();
+    const navigate = useNavigate();
 
-    const currentPage = window.location.pathname
-    const navigate = useNavigate()
-
-    const handleSocket = () => {
-        navigate("/messenger")
-    }
+    const handleNavigation = (path) => {
+        navigate(path);
+    };
 
     return (
         <Fragment>
-            <div className="hidden sm:flex flex-col md:justify-around justify-center sm:col-span-1 text-xl md:text-base md:col-span-3 lg:col-span-2 h-screen bg-[#333] bg-opacity-30 w-full items-center">
-                <div className="hidden md:flex px-3">
-                    <img src="./logo.png" alt="logo"/>
-                </div>
-                <div className="w-full px-3 text-white">
-                    <div onClick={() => { navigate("/") }} className={`flex bg-black ${currentPage =="/" ? `bg-opacity-30` : `bg-opacity-10`} items-center mb-4 md:mb-1 hover:text-black p-2 hover:bg-white rounded-full w-full justify-center md:ps-5 md:justify-start cursor-pointer transition-all duration-300`}>
-                        <i className="fa fa-home md:mr-2"></i> <span className="hidden md:block">Home</span>
+            <aside className="hidden sm:flex flex-col justify-between sm:col-span-1 md:col-span-3 lg:col-span-2 h-screen sticky top-0 bg-[#11151C] border-r border-[#222B3A] px-3 py-6 select-none">
+                <div className="space-y-8">
+                    <div onClick={() => handleNavigation("/")} className="flex items-center justify-center md:justify-start gap-2.5 px-2 cursor-pointer">
+                        <img src="./logo.png" alt="Connect Gram" className="h-7 w-auto object-contain hidden md:block" />
+                        <div className="md:hidden w-8 h-8 rounded-lg bg-[#B8D4F5] text-[#11151C] font-bold text-xs flex items-center justify-center tracking-tighter">
+                            CG
+                        </div>
                     </div>
-                    <div onClick={() => { navigate("/search") }} className={`flex bg-black ${currentPage =="/search" ? `bg-opacity-30` : `bg-opacity-10`} items-center mb-4 md:mb-1 hover:text-black p-2 hover:bg-white rounded-full w-full justify-center md:ps-5 md:justify-start cursor-pointer transition-all duration-300`}>
-                        <i className="fa fa-search md:mr-2"></i> <span className="hidden md:block">Search</span>
-                    </div>
-                    <div onClick={() => { navigate("/new-post") }} className={`flex bg-black ${currentPage =="/new-post" ? `bg-opacity-30` : `bg-opacity-10`} items-center mb-4 md:mb-1 hover:text-black p-2 hover:bg-white rounded-full w-full justify-center md:ps-5 md:justify-start cursor-pointer transition-all duration-300`}>
-                        <i className="far fa-square-plus md:mr-2"></i> <span className="hidden md:block">Post</span>
-                    </div>
-                    <div onClick={() => { handleSocket(); }} className={`flex bg-black bg-opacity-10 items-center mb-4 md:mb-1 hover:text-black p-2 hover:bg-white rounded-full w-full justify-center md:ps-5 md:justify-start cursor-pointer transition-all duration-300`}>
-                        <i className="fab fa-facebook-messenger md:mr-2"></i> <span className="hidden md:block">Messages</span>
-                    </div>
-                    <div onClick={() => { navigate("/my-profile") }} className={`flex bg-black ${currentPage =="/my-profile" ? `bg-opacity-30` : `bg-opacity-10`} items-center mb-4 md:mb-1 hover:text-black p-2 hover:bg-white rounded-full w-full justify-center md:ps-5 md:justify-start cursor-pointer transition-all duration-300`}>
-                        <i className="fa fa-user md:mr-2"></i> <span className="hidden md:block">Profile</span>
-                    </div>
-                </div>
-            </div>
 
-            <div className="w-screen sm:hidden bg-[#1c1c1c] text-white h-14 z-10 fixed bottom-0 flex text-xl">
-                <div onClick={() => { navigate("/") }} className={`flex items-center bg-[#222] ${currentPage =="/" ? `bg-opacity-90` : `bg-opacity-0`} hover:text-black hover:bg-white rounded-full w-full justify-center cursor-pointer transition-all duration-300`}>
-                    <i className="fa fa-home"></i>
+                    <nav className="space-y-1.5">
+                        {NAV_ITEMS.map((item) => {
+                            const isActive = pathname === item.path;
+                            return (
+                                <button key={item.path} type="button" onClick={() => handleNavigation(item.path)} aria-label={item.label} className={`w-full flex items-center justify-center md:justify-start gap-3.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer ${isActive ? "bg-[#1B2330] text-[#F1F5FA] border border-[#A5C8F2]/25" : "text-[#8E9EB3] border border-transparent hover:text-[#E4ECF5] hover:bg-[#161D28]"}`}>
+                                    <i className={`${item.icon} w-5 text-center text-base ${isActive ? "text-[#B3D1F4]" : "text-[#7B8B9E]"}`} />
+                                    <span className="hidden md:inline tracking-tight">
+                                        {item.label}
+                                    </span>
+                                </button>
+                            );
+                        })}
+                    </nav>
                 </div>
-                <div onClick={() => { navigate("/search") }} className={`flex items-center hover:text-black bg-[#222] ${currentPage =="/search" ? `bg-opacity-90` : `bg-opacity-0`} hover:bg-white rounded-full w-full justify-center cursor-pointer transition-all duration-300`}>
-                    <i className="fa fa-search"></i>
+
+                <div className="hidden md:block pt-4 border-t border-[#1F2735] px-2">
+                    <p className="text-[11px] text-[#69788C]">
+                        Connect Gram
+                    </p>
                 </div>
-                <div onClick={() => { navigate("/new-post") }} className={`flex items-center hover:text-black bg-[#222] ${currentPage =="/new-post" ? `bg-opacity-90` : `bg-opacity-0`} hover:bg-white rounded-full w-full justify-center cursor-pointer transition-all duration-300`}>
-                    <i className="far fa-square-plus"></i>
-                </div>
-                <div onClick={() => { handleSocket(); }} className={`flex items-center hover:text-black hover:bg-white rounded-full w-full justify-center cursor-pointer transition-all duration-300`}>
-                    <i className="fab fa-facebook-messenger"></i>
-                </div>
-                <div onClick={() => { navigate("/my-profile") }} className={`flex items-center hover:text-black bg-[#222] ${currentPage =="/my-profile" ? `bg-opacity-90` : `bg-opacity-0`} hover:bg-white rounded-full w-full justify-center cursor-pointer transition-all duration-300`}>
-                    <i className="fa fa-user"></i>
-                </div>
-            </div>
+            </aside>
+
+            <nav className="sm:hidden fixed bottom-0 inset-x-0 h-14 bg-[#11151C]/95 backdrop-blur-md border-t border-[#222B3A] z-20 flex items-center justify-around px-2">
+                {NAV_ITEMS.map((item) => {
+                    const isActive = pathname === item.path;
+                    return (
+                        <button key={item.path} type="button" onClick={() => handleNavigation(item.path)} aria-label={item.label} className={`flex flex-col items-center justify-center w-12 h-10 rounded-xl transition-colors cursor-pointer ${isActive ? "text-[#F1F5FA] bg-[#1B2330] border border-[#A5C8F2]/25" : "text-[#7B8B9E] hover:text-[#E4ECF5]"}`}>
+                            <i className={`${item.icon} text-lg`} />
+                        </button>
+                    );
+                })}
+            </nav>
         </Fragment>
-    )
-}
+    );
+};
 
-export default SideBar
+export default SideBar;

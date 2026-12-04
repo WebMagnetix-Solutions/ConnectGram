@@ -70,6 +70,7 @@ export const userSignup = async (userData) => {
 export const getMe = async (id) => {
     try {
         const { data } = await api.get(`/user/getMe/${id}`)
+        console.log(data)
         return data
     } catch (err) {
         return { message : err?.response?.data?.message || err.message} 

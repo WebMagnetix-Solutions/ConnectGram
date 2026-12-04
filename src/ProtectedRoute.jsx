@@ -1,5 +1,5 @@
 /* eslint-disable react/prop-types */
-import { Navigate} from "react-router-dom"
+import { Navigate} from "react-router"
 import { getAuth } from "./Auth"
 
 export const Authentication = ({ children, login, register }) => {

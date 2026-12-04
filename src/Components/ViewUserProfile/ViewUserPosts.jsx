@@ -1,50 +1,141 @@
-import { useEffect, useState } from "react"
-import { getUserPostByUsername } from "../../Utils/api/post"
-import { useNavigate } from "react-router-dom"
-import toast from "react-hot-toast"
-import Loading from "../Loading"
+import { useEffect, useState } from "react";
+import { getUserPostByUsername } from "../../Utils/api/post";
+import { useNavigate } from "react-router";
 
-const ViewUserPosts = (prop) => {
+const EMPTY_STATE_COPY = {
+    image: {
+        icon: "far fa-image",
+        title: "No photos yet",
+        description: "This user hasn't shared any photos yet.",
+    },
+    video: {
+        icon: "fa fa-play-circle",
+        title: "No videos yet",
+        description: "This user hasn't uploaded any videos yet.",
+    },
+};
 
-    const [myPosts, setUserPosts] = useState([])
-    const navigate = useNavigate()
-    const [isLoading, setIsLoading] = useState(true)
+const ViewUserPostsSkeleton = () => {
+    return (
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 animate-pulse">
+            {[0, 1, 2, 3, 4, 5].map((slot) => (
+                <div key={slot} className="aspect-square rounded-2xl bg-[#161B24] border border-[#222B3A]" />
+            ))}
+        </div>
+    );
+};
+
+const ViewUserPosts = ({ searchUsername, type = "image" }) => {
+    const [userPosts, setUserPosts] = useState([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState("");
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchData = async () => {
-            const response = await getUserPostByUsername(prop.searchUsername)
-            if (response.result) {
-                setUserPosts(response.result.filter(item => item.type === prop.type))
-                setIsLoading(false)
-            } else {
-                toast.error(response.message)
+            if (!searchUsername) {
+                setUserPosts([]);
+                setIsLoading(false);
+                return;
             }
-        }
-        fetchData()
-    }, [prop.type])
+
+            setIsLoading(true);
+            setErrorMessage("");
+
+            try {
+                const response = await getUserPostByUsername(searchUsername);
+                if (response?.result) {
+                    setUserPosts(response.result.filter((item) => item.type === type));
+                } else {
+                    setUserPosts([]);
+                    setErrorMessage(response?.message || "Unable to load posts.");
+                }
+            } catch {
+                setUserPosts([]);
+                setErrorMessage("Failed to load posts. Please try again.");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchData();
+    }, [searchUsername, type]);
 
     if (isLoading) {
-        return (<div className="flex justify-center"><Loading/></div>)
+        return <ViewUserPostsSkeleton />;
+    }
+
+    if (errorMessage) {
+        return (
+            <div role="alert" className="px-4 py-3 rounded-2xl bg-red-950/40 border border-red-900/60 text-xs text-red-300 flex items-center justify-between gap-2">
+                <span>
+                    {errorMessage}
+                </span>
+                <button type="button" onClick={() => setErrorMessage("")} aria-label="Dismiss message" className="text-red-300/80 hover:text-red-200 cursor-pointer shrink-0">
+                    <i className="fa fa-times text-[11px]" />
+                </button>
+            </div>
+        );
+    }
+
+    if (userPosts.length === 0) {
+        const emptyInfo = EMPTY_STATE_COPY[type] || EMPTY_STATE_COPY.image;
+        return (
+            <div className="bg-[#161B24] border border-[#222B3A] rounded-2xl p-10 text-center">
+                <div className="w-11 h-11 rounded-2xl bg-[#1B2330] border border-[#2A3548] flex items-center justify-center mx-auto mb-3 text-[#B3D1F4]">
+                    <i className={`${emptyInfo.icon} text-base`} />
+                </div>
+                <p className="text-sm font-semibold text-[#F1F5FA]">
+                    {emptyInfo.title}
+                </p>
+                <p className="text-xs text-[#8E9EB3] mt-1 max-w-xs mx-auto leading-relaxed">
+                    {emptyInfo.description}
+                </p>
+            </div>
+        );
     }
 
     return (
-        <div className="grid grid-cols-3 mt-10 gap-2">
-            {
-                myPosts.map(item => {
-                    return (
-                        <div key={item._id} className="relative group" onClick={()=>navigate(`/post?view=${item._id}`)}> 
-                            <span className="absolute flex items-center justify-evenly w-full top-1/2 left-1/2 translate-x-[-50%] opacity-0 group-hover:opacity-100 transition-opacity duration-500 translate-y-[-50%] group-hover:">
-                                <p>{item.likes.length} <i className="fa fa-heart" /></p>
-                                <p>{item.comments.length} <i className="fa fa-comment"/></p>
-                            </span>
-                            {item.type === "image" && <img alt={item.caption} src={item.url} className="rounded-xl cursor-pointer aspect-square group-hover:opacity-20 object-fill" />}
-                            {item.type === "video" && <video alt={item.caption} src={item.url} className="rounded-xl aspect-square group-hover:opacity-20 object-fill cursor-pointer" />}
-                        </div>
-                    )
-                })
-            }
-        </div>
-    )
-}
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+            {userPosts.map((item) => {
+                const likeCount = item.likes?.length || 0;
+                const commentCount = item.comments?.length || 0;
 
-export default ViewUserPosts
+                return (
+                    <button key={item._id} type="button" onClick={() => navigate(`/post?view=${item._id}`)} aria-label={item.caption || "Open post"} className="relative group aspect-square w-full bg-[#161B24] border border-[#222B3A] hover:border-[#A5C8F2]/40 rounded-2xl overflow-hidden cursor-pointer focus:outline-none focus:border-[#A5C8F2] transition-colors">
+                        {item.type === "image" && (
+                            <img alt={item.caption || "Post media"} src={item.url} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                        )}
+
+                        {item.type === "video" && (
+                            <>
+                                <video src={item.url} muted playsInline preload="metadata" className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+                                <span className="absolute top-2.5 right-2.5 w-6 h-6 rounded-lg bg-[#11151C]/85 border border-[#222B3A] text-[#F1F5FA] flex items-center justify-center pointer-events-none">
+                                    <i className="fa fa-play text-[9px] ml-0.5" />
+                                </span>
+                            </>
+                        )}
+
+                        <div className="absolute inset-0 bg-[#11151C]/75 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 flex items-center justify-center gap-4 text-xs sm:text-sm font-semibold text-[#F1F5FA]">
+                            <span className="flex items-center gap-1.5">
+                                <i className="fas fa-heart text-red-400" />
+                                <span>
+                                    {likeCount.toLocaleString()}
+                                </span>
+                            </span>
+                            <span className="flex items-center gap-1.5">
+                                <i className="fas fa-comment text-[#B8D4F5]" />
+                                <span>
+                                    {commentCount.toLocaleString()}
+                                </span>
+                            </span>
+                        </div>
+                    </button>
+                );
+            })}
+        </div>
+    );
+};
+
+export default ViewUserPosts;

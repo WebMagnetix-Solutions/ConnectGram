@@ -1,5 +1,4 @@
 import moment from "moment";
-import toast from "react-hot-toast";
 import { io } from "socket.io-client"
 
 export const getPostUniqueId = (cloudinaryURL) => {
@@ -18,12 +17,8 @@ export const getMoment = (date) => {
     return `(${response})`
 }
 
-export const copyToClipboard = (text) => {
-    toast.promise(navigator.clipboard.writeText(text), {
-        loading: "Copying...",
-        success: "Link Copied",
-        error: "Copy failed!"
-    })
+export const copyToClipboard = async (text) => {
+    return await navigator.clipboard.writeText(text);
 }
 
 export const createSocket = () => {
